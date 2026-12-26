@@ -43,14 +43,15 @@ db.customer_feedback.aggregate([
 ]);
 
 // ---- M5. Scoring temps réel : lecture des features d'un client (accès par _id) ----
+// (client 42 = client de la rafale de fraude générée par la démonstration)
 db.ml_features.findOne(
-  { _id: 50123 },
+  { _id: 42 },
   { tx_count_1h: 1, tx_count_24h: 1, avg_amount_30d: 1, distinct_ip_24h: 1, countries_7d: 1 }
 );
 
 // ---- M6. Enquête : alertes d'un client avec ses features (jointure par référence) ----
 db.fraud_alerts.aggregate([
-  { $match: { customer_id: 50123 } },
+  { $match: { customer_id: 42 } },
   { $lookup: { from: "ml_features", localField: "customer_id", foreignField: "_id", as: "features" } },
   { $unwind: "$features" },
   { $project: { transaction_id: 1, score: 1, status: 1, "features.avg_amount_30d": 1, "features.countries_7d": 1 } }
